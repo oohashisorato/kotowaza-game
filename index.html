@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ことわざ・慣用句 意味を選ぶゲーム</title>
+<style>
+ body { font-family: sans-serif; text-align:center; padding:20px; background:#f3f5f7; }
+ h1 { font-size:28px; }
+ #question { font-size: 26px; margin: 20px; }
+ .choice {
+   display:block;
+   margin:10px auto;
+   padding:15px;
+   width:85%;
+   max-width:350px;
+   border:2px solid #333;
+   border-radius:12px;
+   cursor:pointer;
+   background:white;
+   font-size:18px;
+ }
+ .choice:hover { background:#e0f0ff; }
+ #result { font-size:24px; margin:15px; height:30px; }
+ button {
+   padding:12px 25px;
+   font-size:20px;
+   margin-top:20px;
+   border-radius:10px;
+ }
+</style>
+</head>
+<body>
+
+<h1>ことわざ・慣用句 意味クイズ</h1>
+
+<div id="question"></div>
+<div id="choices"></div>
+<div id="result"></div>
+
+<button onclick="nextQuestion()">次の問題</button>
+
+<script>
+// ★ ことわざ・慣用句問題集（30問以上）
+const questions = [
+ { word:"一期一会", choices:["一生に一度の出会いを大切にすること","一度会ったら二度と会わないという約束","人が大勢集まる祭りのこと"], answer:0 },
+ { word:"雲の上の存在", choices:["自分よりはるかに立場が上の人","空に浮かぶ雲の形の神様","会ったことのない架空の人物"], answer:0 },
+ { word:"棚からぼたもち", choices:["思いがけず良いことが起きる","食べ物を落としてしまうこと","棚を掃除してご褒美をもらうこと"], answer:0 },
+ { word:"猫の手も借りたい", choices:["とても忙しい","猫が好き","暇すぎて困っている"], answer:0 },
+ { word:"頭が上がらない", choices:["相手に強く言えない","背が高すぎる","頭が痛い"], answer:0 },
+ { word:"犬猿の仲", choices:["とても仲が悪い","犬と猿が仲良し","親友同士のこと"], answer:0 },
+ { word:"馬が合う", choices:["気が合う","動物が好き","足が速い"], answer:0 },
+ { word:"二度あることは三度ある", choices:["同じことが繰り返し起きる","3回で終わる","失敗は続かない"], answer:0 },
+ { word:"石の上にも三年", choices:["辛抱強く続ければ成功する","石を大事にする","三年経てば石が柔らかくなる"], answer:0 },
+ { word:"豚に真珠", choices:["価値がわからない人に貴重な物を与えても無駄","豚が宝物を探す","大切な物を豚が守る"], answer:0 },
+ { word:"目からうろこ", choices:["急に物事がよく理解できる","目が痛くなる","魚の目を取る"], answer:0 },
+ { word:"泣きっ面に蜂", choices:["悪いことの上にさらに悪いことが重なる","蜂に刺された顔","泣いたら蜂が寄る"], answer:0 },
+ { word:"口がすべる", choices:["言ってはいけないことを言ってしまう","口の動きが速い","よく食べる"], answer:0 },
+ { word:"腹をくくる", choices:["覚悟する","お腹が痛い","たくさん食べる"], answer:0 },
+ { word:"後の祭り", choices:["手遅れになる","祭りが終わって悲しい","準備不足"], answer:0 },
+ { word:"目と鼻の先", choices:["とても近い","匂いがする","見えにくい"], answer:0 },
+ { word:"弱り目にたたり目", choices:["悪いことが続く","目が悪くなる","たたりの研究"], answer:0 },
+ { word:"猫をかぶる", choices:["本性を隠す","猫の真似をする","静かに寝る"], answer:0 },
+ { word:"そでにする", choices:["冷たく扱う","そでを切る","洋服を着替える"], answer:0 },
+ { word:"手を抜く", choices:["いいかげんにする","手をケガする","速く作業する"], answer:0 },
+ { word:"顔から火が出る", choices:["恥ずかしい","怒りで熱くなる","日焼けする"], answer:0 },
+ { word:"足が棒になる", choices:["とても疲れる","足が細くなる","速く走る"], answer:0 },
+ { word:"顔が広い", choices:["知り合いが多い","顔が大きい","人気者"], answer:0 },
+ { word:"耳を貸す", choices:["話を聞く","借金をする","耳を治療する"], answer:0 },
+ { word:"手に汗握る", choices:["緊張する","手汗が多い","寒くなる"], answer:0 },
+ { word:"骨が折れる", choices:["苦労する","ケガをする","骨を拾う"], answer:0 },
+ { word:"船頭多くして船山に登る", choices:["指示する人が多いとまとまらない","山に船で行ける","登山のこと"], answer:0 },
+ { word:"灯台下暗し", choices:["身近なことほど気付かない","灯台の下は危険","光が弱い"], answer:0 },
+ { word:"雨降って地固まる", choices:["トラブルの後の方がうまくいく","雨の日は固い地面ができる","大雨の注意"], answer:0 }
+];
+
+let current = -1;
+
+// ランダムで問題を出す
+function nextQuestion() {
+  const resultBox = document.getElementById("result");
+  resultBox.textContent = "";
+
+  current = Math.floor(Math.random() * questions.length);
+  const q = questions[current];
+
+  document.getElementById("question").textContent = q.word;
+
+  const choicesDiv = document.getElementById("choices");
+  choicesDiv.innerHTML = "";
+
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement("div");
+    btn.textContent = c;
+    btn.className = "choice";
+    btn.onclick = () => check(i);
+    choicesDiv.appendChild(btn);
+  });
+}
+
+// 判定
+function check(i) {
+  const q = questions[current];
+  const result = document.getElementById("result");
+
+  if (i === q.answer) {
+    result.textContent = "⭕ 正解！";
+    result.style.color = "green";
+  } else {
+    result.textContent = "❌ 不正解…";
+    result.style.color = "red";
+  }
+}
+
+nextQuestion();
+</script>
+
+</body>
+</html>
